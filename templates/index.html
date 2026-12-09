@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sudoku</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #121212;
+            color: white;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            width: 360px;
+            padding: 40px;
+            background: #1e1e1e;
+            border-radius: 18px;
+            text-align: center;
+            box-shadow: 0 0 25px #000;
+        }
+
+        h1 {
+            color: #a78bfa;
+            font-size: 40px;
+        }
+
+        p {
+            color: #aaa;
+        }
+
+        label {
+            display: block;
+            text-align: left;
+            margin-top: 22px;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            background: #303030;
+            color: white;
+            border: 1px solid #555;
+            border-radius: 8px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            margin-top: 28px;
+            background: #8b5cf6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #7c3aed;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Sudoku</h1>
+
+        <p>Challenge your mind, one number at a time.</p>
+
+        <form action="/game" method="POST">
+
+            <label for="difficulty">Choose Difficulty</label>
+
+            <select name="difficulty" id="difficulty">
+                <option value="easy">Easy</option>
+                <option value="medium">Medium</option>
+                <option value="hard">Hard</option>
+            </select>
+
+            <button type="submit">Start Game</button>
+
+        </form>
+
+    </div>
+
+</body>
+</html>

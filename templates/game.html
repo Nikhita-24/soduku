@@ -1,0 +1,261 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sudoku - Game</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #121212;
+            color: white;
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #a78bfa;
+        }
+
+        #sudoku-board {
+            display: grid;
+            grid-template-columns: repeat(9, 42px);
+            grid-template-rows: repeat(9, 42px);
+            justify-content: center;
+            margin: 25px auto;
+        }
+
+        .cell {
+            width: 42px;
+            height: 42px;
+            background: #242424;
+            color: white;
+            border: 1px solid #555;
+            text-align: center;
+            font-size: 19px;
+            outline: none;
+        }
+
+        .cell:focus {
+            background: #393052;
+        }
+
+        .cell:disabled {
+            background: #383047;
+            color: #c4b5fd;
+            font-weight: bold;
+            opacity: 1;
+        }
+
+        .right-border {
+            border-right: 3px solid #a78bfa;
+        }
+
+        .bottom-border {
+            border-bottom: 3px solid #a78bfa;
+        }
+
+        .wrong {
+            background: #7f1d1d !important;
+        }
+
+        button {
+            background: #8b5cf6;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 8px;
+        }
+
+        button:hover {
+            background: #7c3aed;
+        }
+
+        #message {
+            min-height: 25px;
+            margin: 18px;
+        }
+
+        a {
+            color: #c4b5fd;
+        }
+
+        @media(max-width: 430px) {
+            #sudoku-board {
+                grid-template-columns: repeat(9, 36px);
+                grid-template-rows: repeat(9, 36px);
+            }
+
+            .cell {
+                width: 36px;
+                height: 36px;
+                font-size: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Sudoku</h1>
+
+    <h3>{{ difficulty }} Difficulty</h3>
+
+    <div id="sudoku-board"></div>
+
+    <button onclick="checkAnswers()">Check Answers</button>
+
+    <p id="message"></p>
+
+    <a href="/">New Game</a>
+
+    <script>
+
+        const puzzle = {{ puzzle | tojson }};
+
+        const board = document.getElementById("sudoku-board");
+
+        // Create the 9x9 grid
+        for (let i = 0; i < 9; i++) {
+
+            for (let j = 0; j < 9; j++) {
+
+                const cell = document.createElement("input");
+
+                cell.type = "text";
+                cell.maxLength = 1;
+                cell.inputMode = "numeric";
+                cell.className = "cell";
+
+                cell.dataset.row = i;
+                cell.dataset.col = j;
+
+                if (puzzle[i][j] !== 0) {
+                    cell.value = puzzle[i][j];
+                    cell.disabled = true;
+                }
+
+                if (j === 2 || j === 5) {
+                    cell.classList.add("right-border");
+                }
+
+                if (i === 2 || i === 5) {
+                    cell.classList.add("bottom-border");
+                }
+
+                cell.addEventListener("input", function() {
+
+                    this.value = this.value.replace(/[^1-9]/g, "");
+
+                    this.classList.remove("wrong");
+
+                });
+
+                board.appendChild(cell);
+
+            }
+        }
+
+
+        // Send player's board to Flask
+        async function checkAnswers() {
+
+            const cells = document.querySelectorAll(".cell");
+
+            const playerBoard = Array.from(
+                {length: 9},
+                () => Array(9).fill(0)
+            );
+
+            cells.forEach(cell => {
+
+                const row = Number(cell.dataset.row);
+                const col = Number(cell.dataset.col);
+
+                playerBoard[row][col] = Number(cell.value) || 0;
+
+                cell.classList.remove("wrong");
+
+            });
+
+            try {
+
+                const response = await fetch("/check", {
+
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        board: playerBoard
+                    })
+
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    document.getElementById("message").textContent =
+                        result.error || "Something went wrong.";
+                    return;
+                }
+
+                result.wrong.forEach(position => {
+
+                    const [row, col] = position;
+
+                    const cell = document.querySelector(
+                        `.cell[data-row="${row}"][data-col="${col}"]`
+                    );
+
+                    cell.classList.add("wrong");
+
+                });
+
+                const message = document.getElementById("message");
+
+                if (result.completed) {
+
+                    message.textContent = "Congratulations! Puzzle solved!";
+                    message.style.color = "#4ade80";
+
+                }
+
+                else if (result.wrong.length > 0) {
+
+                    message.textContent =
+                        result.wrong.length + " incorrect entries. Try again!";
+
+                    message.style.color = "#f87171";
+
+                }
+
+                else {
+
+                    message.textContent = "No mistakes so far! Keep going.";
+                    message.style.color = "#c4b5fd";
+
+                }
+
+            }
+
+            catch(error) {
+
+                document.getElementById("message").textContent =
+                    "Server connection failed.";
+
+            }
+        }
+
+    </script>
+
+</body>
+</html>
