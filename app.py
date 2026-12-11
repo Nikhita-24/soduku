@@ -17,13 +17,9 @@ def home():
 def start_game():
 
     difficulty = request.form.get("difficulty")
-    mode = request.form.get("mode", "standard")
 
     if difficulty not in ["easy", "medium", "hard"]:
         return "Invalid difficulty", 400
-
-    if mode not in ["standard", "x"]:
-        return "Invalid game mode", 400
 
     # Generate Sudoku
     result = create_game(difficulty)
@@ -36,13 +32,11 @@ def start_game():
     # Store original puzzle and solution on server
     session["puzzle"] = puzzle
     session["solution"] = solution
-    session["mode"] = mode
 
     return render_template(
         "game.html",
         puzzle=player_board,
-        difficulty=difficulty.capitalize(),
-        mode=mode
+        difficulty=difficulty.capitalize()
     )
 
 
